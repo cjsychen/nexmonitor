@@ -1,6 +1,11 @@
 NexMonitor 启动与运维
 ============================================================
 
+获取代码（仓库名建议 nexmonitor；代码已在本机可跳过）：
+git clone https://github.com/你的用户名/nexmonitor.git
+cd nexmonitor
+# Gitee: git clone https://gitee.com/你的用户名/nexmonitor.git
+
 1. 安装依赖
 pip install -r requirements.txt
 

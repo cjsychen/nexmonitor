@@ -9,6 +9,17 @@ IT 基础设施集中监控平台，包含总部服务端、工厂采集 Agent�
 - 浏览器标签页图标与界面左上角 NexMonitor 图标一致（蓝色云服务器图标）
 - 当前版本：1.0.0
 
+## 获取代码
+
+仓库名建议使用 `nexmonitor`（与 Python 包名一致，项目展示名仍为 `NexMonitor`）：
+
+```bash
+git clone https://github.com/你的用户名/nexmonitor.git
+cd nexmonitor
+```
+
+使用 Gitee 时将地址替换为 `https://gitee.com/你的用户名/nexmonitor.git`。
+
 ## 默认管理员
 
 | 项目 | 值 |
