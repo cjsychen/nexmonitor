@@ -11,14 +11,16 @@ IT 基础设施集中监控平台，包含总部服务端、工厂采集 Agent�
 
 ## 获取代码
 
-仓库名建议使用 `nexmonitor`（与 Python 包名一致，项目展示名仍为 `NexMonitor`）：
+GitHub 仓库：https://github.com/cjsychen/nexmonitor
 
 ```bash
-git clone https://github.com/你的用户名/nexmonitor.git
+git clone https://github.com/cjsychen/nexmonitor.git
 cd nexmonitor
 ```
 
-使用 Gitee 时将地址替换为 `https://gitee.com/你的用户名/nexmonitor.git`。
+仓库 Topics：`python`、`flask`、`monitoring`、`it-infrastructure`、`socketio`、`sqlite`、`agent`
+
+> 集团 IT 基础设施集中监控平台：服务端 + 采集 Agent + Web 大屏，支持资产、告警、拓扑与操作审计。
 
 ## 默认管理员
 
