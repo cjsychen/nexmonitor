@@ -1,0 +1,77 @@
+NexMonitor 启动与运维
+============================================================
+
+1. 安装依赖
+pip install -r requirements.txt
+
+2. 配置环境变量
+copy .env.example .env
+# 编辑 .env，重点配置：
+#   - NEXMONITOR_SECRET / NEXMONITOR_JWT_SECRET：生产环境必须替换默认值
+#   - NEXMONITOR_CORS_ORIGINS：填写实际访问地址，如 http://192.168.1.10:5000
+#   - NEXMONITOR_SMTP_* / NEXMONITOR_NOTIFY_RECIPIENTS：邮件告警
+#     配置后可在告警中心点击“测试邮件通知”验证；无真实邮箱时可参考 .env.example 的本地测试配置
+#   - NEXMONITOR_ALERT_ESCALATE_ENABLED：告警自动升级开关，默认 false（事件等级与规则一致）
+#   - NEXMONITOR_REQUIRE_AGENT_SIGNATURE：需要强制 Agent 签名时设为 true
+
+3. 初始化数据库
+python scripts/init_db.py
+# 自动创建集团总部、工厂A/B/C、管理员账户(admin/admin123)
+# 首次登录会强制修改密码（至少12位，含大写、小写、数字、特殊字符）
+
+4. 启动总部服务（任选一种）
+# 命令行模式
+python run_server.py run
+# 托盘模式 (推荐: Windows托盘程序,带GUI)
+python -m nexmonitor.tray.server_tray
+# 或双击 .bat 文件
+后台服务.bat
+
+5. 启动前端
+# 开发模式
+cd web
+npm install
+npm run dev
+# 访问 http://localhost:3000
+
+# 生产模式：构建后由服务端内置静态文件提供
+cd web
+npm run build
+# 访问 http://服务端IP:5000
+
+6. 健康检查
+http://服务端IP:5000/api/v1/system/health
+# status=ok 表示数据库、调度器、前端静态资源、磁盘空间均正常
+# status=degraded 时查看 checks 中具体失败项
+
+7. 启动工厂 Agent（任选一种）
+# 前置：先在 Web「Agent 管理」注册 Agent，填写主机名和 IP，取得 Agent Key
+# 未注册或错误的 Key 会被服务端拒绝，Agent 不会启动
+# 监控目标由服务端统一下发，本地只需 agent_config.json（连接参数）
+# 命令行模式
+python run_agent.py --server http://总部IP:5000 --key YOUR_AGENT_KEY
+# 例如:
+python run_agent.py --server http://127.0.0.1:5000 --key 5ffb805c-a9c8-47
+# 托盘模式 (推荐: Windows托盘程序,带GUI)
+python -m nexmonitor.tray.agent_tray
+# 或双击 .bat 文件
+采集Agent.bat
+# 正常停止会立即显示离线；异常退出或断网约 75 秒后标记离线
+
+8. 数据备份
+python scripts/backup_db.py
+# 默认备份到项目根目录 backups/，保留最近 7 份
+python scripts/backup_db.py D:\Backups 30
+# 自定义备份目录与保留份数
+
+9. 打包为独立 EXE
+# 先构建前端（确保 nexmonitor/server/static/index.html 存在）
+cd web
+npm run build
+
+# 再打包服务端与 Agent
+cd ..
+python build/build_exe.py
+# 打包完成后 EXE 在 dist/ 目录:
+#   dist/NexMonitor_Server.exe  (服务端)
+#   dist/NexMonitor_Agent.exe   (Agent端)

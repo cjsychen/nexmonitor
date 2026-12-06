@@ -1,0 +1,56 @@
+# NexMonitor - Group IT Infrastructure Monitor Platform
+# ============================================================
+
+# --- Core Web Framework ---
+Flask==3.1.0
+Flask-SocketIO==5.5.1
+Flask-CORS==5.0.1
+Flask-Migrate==4.1.0
+
+# --- Database ---
+SQLAlchemy==2.0.36
+# psycopg2-binary==2.9.10  # PostgreSQL (可选，默认使用 SQLite)
+redis==5.2.1
+# influxdb-client==1.48.0 (可选时序库)
+
+# --- Async Tasks ---
+# celery[redis]==5.4.0  # Celery (可选，需要Redis；默认使用APScheduler)
+eventlet==0.37.0
+
+# --- Data Processing ---
+PyYAML==6.0.2
+marshmallow==3.23.2
+pandas==2.2.3
+openpyxl==3.1.5
+
+# --- Agent Collectors ---
+pysnmp==4.4.12
+pywin32==310
+wmi==1.5.1
+requests==2.32.3
+psutil==6.1.1
+
+# --- Authentication ---
+PyJWT==2.10.1
+bcrypt==4.2.1
+
+# --- Scheduling ---
+APScheduler==3.11.0
+
+# --- Production ---
+gevent==24.11.1
+gunicorn==23.0.0
+waitress==3.0.2
+
+# --- Utilities ---
+python-dotenv==1.1.0
+loguru==0.7.3
+click==8.1.8
+pycryptodome==3.22.0
+
+# --- System Tray (Windows GUI) ---
+pystray==0.19.5
+Pillow>=11.0.0
+
+# --- Packaging ---
+pyinstaller>=6.0.0

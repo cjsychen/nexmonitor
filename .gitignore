@@ -1,0 +1,39 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 运行时数据与敏感配置（禁止入库）
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+backups/
+logs/
+agent_config*.json
+agent_buffer.jsonl
+.screenshots/
+config/tray_agent.json
+config/tray_server.json
+
+# 打包产物
+dist/
+build/agent/
+build/server/
+build/temp/
+
+# 前端构建产物与依赖
+node_modules/
+web/node_modules/
+web/dist/
+nexmonitor/server/static/
+.vite/
+
+# IDE / 系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
