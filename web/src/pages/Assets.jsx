@@ -14,6 +14,11 @@ const assetTypes = [
   { value: 'firewall', label: '防火墙' },
   { value: 'vpn_host', label: 'VPN设备' },
   { value: 'printer', label: '打印机' },
+  { value: 'storage', label: '存储' },
+  { value: 'ups', label: 'UPS' },
+  { value: 'pdu', label: 'PDU' },
+  { value: 'patch_panel', label: '配线架' },
+  { value: 'sensor', label: '传感器' },
   { value: 'other', label: '其他' },
 ];
 
@@ -325,6 +330,15 @@ const orgTreeData = (orgs, parentId = null) => {
       render: (_, r) => `${r.brand || '-'} ${r.model || ''}` },
     { title: '位置', dataIndex: 'location', key: 'location', width: 110,
       render: (v) => v || '-' },
+    { title: '机柜', key: 'rack', width: 150,
+      render: (_, r) => {
+        if (!r.rack_name) return '-';
+        const height = r.rack_u_height || 1;
+        const range = height > 1
+          ? `U${r.rack_u_start}-U${r.rack_u_start + height - 1}`
+          : `U${r.rack_u_start}`;
+        return <Tag color="blue">{r.rack_name} {range}</Tag>;
+      } },
     { title: '状态', dataIndex: 'status', key: 'status', width: 70,
       render: (v) => <Tag color={statusColors[v] || 'default'}>{v === 'online' ? '在线' : v === 'offline' ? '离线' : v === 'unknown' ? '未知' : v || '未知'}</Tag> },
     { title: '采集Agent', dataIndex: 'assigned_agent_id', key: 'agent', width: 130,

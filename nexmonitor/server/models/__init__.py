@@ -1,7 +1,7 @@
 """
 NexMonitor 数据库模型
 """
-from sqlalchemy import create_engine, Column, Integer, String, Float, Text, DateTime, Boolean, ForeignKey, JSON
+from sqlalchemy import create_engine, Column, Integer, String, Float, Text, DateTime, Boolean, ForeignKey, JSON, UniqueConstraint
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from config.settings import get_config
 import datetime
@@ -35,6 +35,55 @@ class Organization(Base):
 
 
 # ============================================================
+# 机房与机柜
+# ============================================================
+class Room(Base):
+    """机房：按组织划分，机柜按行列网格摆放在机房内"""
+    __tablename__ = "rooms"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    org_id = Column(Integer, ForeignKey("organizations.id"), nullable=False, index=True, comment="所属组织")
+    name = Column(String(128), nullable=False, comment="机房名称")
+    code = Column(String(32), comment="机房编号")
+    location = Column(String(256), comment="位置描述")
+    rows = Column(Integer, default=4, nullable=False, comment="布局行数")
+    cols = Column(Integer, default=6, nullable=False, comment="布局列数")
+    status = Column(String(16), default="active", comment="状态: active/disabled")
+    description = Column(Text, comment="备注")
+    created_at = Column(DateTime, default=lambda: datetime.datetime.now(BEIJING_TZ))
+    updated_at = Column(DateTime, default=lambda: datetime.datetime.now(BEIJING_TZ), onupdate=lambda: datetime.datetime.now(BEIJING_TZ))
+
+    __table_args__ = (
+        UniqueConstraint("org_id", "name", name="uq_rooms_org_name"),
+    )
+
+
+class Rack(Base):
+    """标准机柜：记录总 U 数及在机房网格中的位置"""
+    __tablename__ = "racks"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    room_id = Column(Integer, ForeignKey("rooms.id"), nullable=False, index=True, comment="所属机房")
+    org_id = Column(Integer, ForeignKey("organizations.id"), nullable=False, index=True, comment="所属组织(冗余，便于查询)")
+    name = Column(String(64), nullable=False, comment="机柜编号")
+    u_capacity = Column(Integer, default=42, nullable=False, comment="总U数")
+    row_no = Column(Integer, nullable=False, comment="机房布局行号，从1开始")
+    col_no = Column(Integer, nullable=False, comment="机房布局列号，从1开始")
+    width_mm = Column(Integer, comment="机柜宽度(mm)")
+    depth_mm = Column(Integer, comment="机柜深度(mm)")
+    power_capacity_kw = Column(Float, comment="额定功率(kW)")
+    status = Column(String(16), default="active", comment="状态: active/disabled/maintenance")
+    description = Column(Text, comment="备注")
+    created_at = Column(DateTime, default=lambda: datetime.datetime.now(BEIJING_TZ))
+    updated_at = Column(DateTime, default=lambda: datetime.datetime.now(BEIJING_TZ), onupdate=lambda: datetime.datetime.now(BEIJING_TZ))
+
+    __table_args__ = (
+        UniqueConstraint("room_id", "name", name="uq_racks_room_name"),
+        UniqueConstraint("room_id", "row_no", "col_no", name="uq_racks_room_pos"),
+    )
+
+
+# ============================================================
 # IT 资产
 # ============================================================
 class Asset(Base):
@@ -52,6 +101,9 @@ class Asset(Base):
     model = Column(String(128), comment="型号")
     os_name = Column(String(64), comment="操作系统")
     location = Column(String(256), comment="物理位置(机柜)")
+    rack_id = Column(Integer, ForeignKey("racks.id"), nullable=True, index=True, comment="所在机柜")
+    rack_u_start = Column(Integer, nullable=True, comment="起始U位(最低U)")
+    rack_u_height = Column(Integer, default=1, comment="占用U数")
     status = Column(String(16), default="unknown", comment="状态: online/offline/unknown/maintenance")
     snmp_enabled = Column(Boolean, default=False)
     snmp_community = Column(String(64))
@@ -70,6 +122,7 @@ class Asset(Base):
     updated_at = Column(DateTime, default=lambda: datetime.datetime.now(BEIJING_TZ), onupdate=lambda: datetime.datetime.now(BEIJING_TZ))
 
     organization = relationship("Organization", back_populates="assets")
+    rack = relationship("Rack", foreign_keys=[rack_id])
     monitors = relationship("MonitorConfig", back_populates="asset", cascade="all, delete-orphan")
     alerts = relationship("AlertEvent", back_populates="asset", cascade="all, delete-orphan")
 

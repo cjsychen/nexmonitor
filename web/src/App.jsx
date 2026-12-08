@@ -4,6 +4,7 @@ import axios from 'axios';
 import AppLayout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Assets from './pages/Assets';
+import DataCenter from './pages/DataCenter';
 import AlertCenter from './pages/AlertCenter';
 import Topology from './pages/Topology';
 import AgentManager from './pages/AgentManager';
@@ -123,6 +124,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/assets" element={<Assets />} />
+          <Route path="/datacenter" element={<DataCenter />} />
           <Route path="/alerts" element={<AlertCenter />} />
           <Route path="/topology" element={<Topology />} />
           <Route path="/agents" element={<AgentManager />} />

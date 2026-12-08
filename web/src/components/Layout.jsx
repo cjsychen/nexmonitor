@@ -17,6 +17,7 @@ import {
   SoundOutlined,
   AudioMutedOutlined,
   FileSearchOutlined,
+  ClusterOutlined,
 } from '@ant-design/icons';
 import useSocket from '../hooks/useSocket';
 
@@ -28,6 +29,7 @@ const menuItems = [
   { key: '/organizations', icon: <ApartmentOutlined />, label: '组织架构' },
   { key: '/agents', icon: <KeyOutlined />, label: 'Agent管理' },
   { key: '/assets', icon: <DesktopOutlined />, label: '资产管理' },
+  { key: '/datacenter', icon: <ClusterOutlined />, label: '机房监控' },
   { key: '/topology', icon: <ShareAltOutlined />, label: '网络拓扑' },
   { key: '/alerts', icon: <AlertOutlined />, label: '告警中心' },
 ];

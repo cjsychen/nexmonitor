@@ -5,7 +5,7 @@ import datetime
 from io import BytesIO
 from flask import Blueprint, request, jsonify, send_file
 from sqlalchemy.orm import Session, joinedload
-from nexmonitor.server.models import get_session_factory, Asset, Organization, MonitorConfig, MetricSnapshot
+from nexmonitor.server.models import get_session_factory, Asset, Organization, MonitorConfig, MetricSnapshot, Rack
 from nexmonitor.server.api.auth import login_required, role_required
 from nexmonitor.common.utils import encrypt, decrypt, AESEncryption
 from loguru import logger
@@ -128,7 +128,7 @@ def list_assets():
 
     session = _get_session()
     try:
-        q = session.query(Asset).options(joinedload(Asset.organization))
+        q = session.query(Asset).options(joinedload(Asset.organization), joinedload(Asset.rack))
         org_id = request.args.get("org_id")
         if org_id:
             org_ids = _collect_descendant_org_ids(session, org_id)
@@ -158,6 +158,10 @@ def list_assets():
                 "asset_type": a.asset_type, "category": a.category,
                 "brand": a.brand, "model": a.model, "os_name": a.os_name,
                 "location": a.location, "status": a.status,
+                "rack_id": a.rack_id,
+                "rack_name": a.rack.name if a.rack else None,
+                "rack_u_start": a.rack_u_start,
+                "rack_u_height": a.rack_u_height,
                 "org_name": a.organization.name if a.organization else "",
                 "snmp_enabled": a.snmp_enabled, "snmp_community": a.snmp_community,
                 "snmp_version": a.snmp_version, "wmi_enabled": a.wmi_enabled,
@@ -312,7 +316,7 @@ def get_asset(asset_id):
     """获取资产详情(含最新指标)"""
     session = _get_session()
     try:
-        asset = session.query(Asset).options(joinedload(Asset.organization)).filter(Asset.id == asset_id).first()
+        asset = session.query(Asset).options(joinedload(Asset.organization), joinedload(Asset.rack)).filter(Asset.id == asset_id).first()
         if not asset:
             return jsonify({"error": "资产不存在"}), 404
 
@@ -347,6 +351,10 @@ def get_asset(asset_id):
             "asset_type": asset.asset_type, "category": asset.category,
             "brand": asset.brand, "model": asset.model, "os_name": asset.os_name,
             "location": asset.location, "status": asset.status,
+            "rack_id": asset.rack_id,
+            "rack_name": asset.rack.name if asset.rack else None,
+            "rack_u_start": asset.rack_u_start,
+            "rack_u_height": asset.rack_u_height,
             "org_name": asset.organization.name if asset.organization else "",
             "snmp_enabled": asset.snmp_enabled, "snmp_community": asset.snmp_community,
             "snmp_version": asset.snmp_version, "wmi_enabled": asset.wmi_enabled,
@@ -515,6 +523,16 @@ def update_asset(asset_id):
         if not asset:
             return jsonify({"error": "资产不存在"}), 404
         data = request.get_json()
+        # 已上架资产更换组织时，必须与机柜所属组织一致
+        if "org_id" in data and asset.rack_id and data.get("org_id") is not None:
+            try:
+                new_org_id = int(data["org_id"])
+            except (TypeError, ValueError):
+                return jsonify({"error": "所属组织不合法"}), 400
+            if new_org_id != int(asset.org_id):
+                rack = session.query(Rack).filter(Rack.id == asset.rack_id).first()
+                if rack and int(rack.org_id) != new_org_id:
+                    return jsonify({"error": "资产已上架，不能直接更换到其他组织，请先下架"}), 400
         # psutil 本地采集：只能采集 Agent 本机
         if data.get("psutil_enabled"):
             ip_to_check = data.get("ip_address") or asset.ip_address
@@ -734,6 +752,16 @@ def delete_organization(org_id):
         from nexmonitor.server.models import Asset, AgentRegistry
         asset_count = session.query(Asset).filter(Asset.org_id == org_id).count()
         agent_count = session.query(AgentRegistry).filter(AgentRegistry.org_id == org_id).count()
+        from nexmonitor.server.models import Room, Rack
+        room_count = session.query(Room).filter(Room.org_id == org_id).count()
+        rack_count = session.query(Rack).filter(Rack.org_id == org_id).count()
+
+        if room_count > 0 or rack_count > 0:
+            return jsonify({
+                "error": f"该组织下有 {room_count} 个机房和 {rack_count} 个机柜，请先删除",
+                "room_count": room_count,
+                "rack_count": rack_count,
+            }), 400
 
         if asset_count > 0 or agent_count > 0:
             return jsonify({

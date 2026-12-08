@@ -25,6 +25,9 @@ ADD_COLUMN_MIGRATIONS = [
     ("alert_events", "suppressed", "BOOLEAN DEFAULT 0"),
     ("alert_events", "flap_count", "INTEGER DEFAULT 0"),
     ("users", "token_version", "INTEGER DEFAULT 0"),
+    ("assets", "rack_id", "INTEGER"),
+    ("assets", "rack_u_start", "INTEGER"),
+    ("assets", "rack_u_height", "INTEGER DEFAULT 1"),
 ]
 
 
@@ -39,6 +42,10 @@ INDEX_MIGRATIONS = [
             "CREATE UNIQUE INDEX IF NOT EXISTS ux_metric_snapshots_client_snapshot_id "
             "ON metric_snapshots(client_snapshot_id) WHERE client_snapshot_id IS NOT NULL"
         ),
+    },
+    {
+        "name": "ix_assets_rack_id",
+        "sql": "CREATE INDEX IF NOT EXISTS ix_assets_rack_id ON assets(rack_id)",
     },
 ]
 

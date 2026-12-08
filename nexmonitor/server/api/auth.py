@@ -111,6 +111,9 @@ def login_required(f):
                 return jsonify({"error": "账户已被禁用"}), 401
             if int(getattr(user, "token_version", 0) or 0) != int(payload.get("ver", 0) or 0):
                 return jsonify({"error": "登录凭证已失效，请重新登录"}), 401
+            # 以数据库当前值为准，确保组织范围/角色变更后立即生效
+            payload["role"] = user.role
+            payload["org_id"] = user.org_id
         finally:
             session.close()
 

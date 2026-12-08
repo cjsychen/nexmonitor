@@ -48,6 +48,7 @@ def create_app(config_name: str = None) -> Flask:
     from nexmonitor.server.api.assets import assets_bp
     from nexmonitor.server.api.alerts import alerts_bp
     from nexmonitor.server.api.agents import agents_bp
+    from nexmonitor.server.api.datacenter import datacenter_bp
     from nexmonitor.server.api.topology import topology_bp
     from nexmonitor.server.api.dashboard import dashboard_bp
     from nexmonitor.server.api.auth import auth_bp
@@ -56,6 +57,7 @@ def create_app(config_name: str = None) -> Flask:
 
     app.register_blueprint(assets_bp, url_prefix="/api/v1/assets")
     app.register_blueprint(alerts_bp, url_prefix="/api/v1/alerts")
+    app.register_blueprint(datacenter_bp, url_prefix="/api/v1/datacenter")
     app.register_blueprint(agents_bp, url_prefix="/api/v1/agents")
     app.register_blueprint(topology_bp, url_prefix="/api/v1/topology")
     app.register_blueprint(dashboard_bp, url_prefix="/api/v1/dashboard")
